@@ -48,9 +48,10 @@ applications/NN-Company/     # one folder per company: Tracker.md, jd/, resume/,
 search/round-N/              # job-bank.json, selection pages, progress.md
 search/warm-paths.md         # who I know where (Phase 3)
 search/standing-answers.md   # reusable application-form answers
-tracker                      # a board/spreadsheet/CSV with one row per role (status, next action, date)
+board/cards.json             # the tracker: one card per role (see "The tracker board")
+board/board.html             # local dashboard over cards.json
 ```
-Track every role with a status: Shortlisted → Resume Ready → Need Referrer / Sent to Referrer → Applied (cold / via referral) → Screen / Assessment / Interview → Offer / Rejected / Withdrawn. Update it in the same turn as any change. Keep a `progress.md` per round with a step table and a dated log so work survives a context reset.
+Track every role with a status: Shortlisted → Resume Ready → Need Referrer / Sent to Referrer → Applied (cold / via referral) → Screen / Assessment / Interview → Offer / Rejected / Withdrawn. Update it in the same turn as any change (see "The tracker board" below). Keep a `progress.md` per round with a step table and a dated log so work survives a context reset.
 
 ---
 
@@ -88,7 +89,18 @@ Build a single self-contained HTML file `select-round-N.html` (no external libra
 Top bar: search box, filters (category, fit, has-referrer), "select all visible", live counts (selected, referral asks, per company), and an **Export** button that downloads/copies `selections.json`. Highlight any company that would exceed the per-company cap.
 Then, for companies where I picked 2+ roles, build a small **multi-role review page** so I can keep the best ones (shows existing applications at that company too). Save unpicked-but-decent roles to `future-bank.md` for later rounds.
 
-**Checkpoint:** I send you `selections.json`. You create one tracker row + company folder per selected role.
+**Checkpoint:** I send you `selections.json`. You create one card + company folder per selected role, then start the tracker-board sub-agent if the board doesn't exist yet.
+
+## The tracker board (build once there's data, after Phase 4)
+Once the first selections are in, hand this to a **sub-agent**: build a local, self-contained dashboard so I can see the whole search at a glance. Keep it simple; it only needs to run on my machine.
+- **Data:** `board/cards.json`, one card per role: `id, company, title, url, category, status, channel (cold/referral/recruiter), referrer, resumePath, appliedDate, notes, nextAction, nextActionDate, history[]` (every status change appended with its date). The JSON is the source of truth; the HTML only reads and edits it.
+- **Updating:** give the agents one small helper script (e.g. `board/board.py list | show <id> | set <id> field=value | add`) so every phase updates cards the same way, stamps history automatically, and saves a dated backup the first time it runs each day. Never hand-edit the JSON.
+- **Views (tabs in one HTML page):**
+  - **Board:** kanban columns by status, cards draggable between columns, search and filters (company, category, channel).
+  - **To-do:** cards whose next-action date is today or overdue, then the coming week.
+  - **Interviews:** cards in screen/assessment/interview/offer stages, with dates.
+  - **Stats:** totals by status and category, applications per day/week against my goal, response and interview rates (cold vs referral), and a calendar of upcoming next actions.
+- Edits I make in the page (drag a card, change notes) must save back to `cards.json`; a tiny local server (e.g. Python `http.server` with a save endpoint) is fine. Optional later: host it privately with a login, but never publicly, since it holds my contacts.
 
 ## Phase 5. Referral outreach page
 Build `referrals-round-N.html`, one card per referrer (not per role):
